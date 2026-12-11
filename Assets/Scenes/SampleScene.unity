@@ -347,6 +347,8 @@ GameObject:
   - component: {fileID: 485925803}
   - component: {fileID: 485925804}
   - component: {fileID: 485925805}
+  - component: {fileID: 485925807}
+  - component: {fileID: 485925806}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -506,7 +508,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b552e3509134ae84490f9648ba00f865, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
-  moveSpeed: 20
+  moveSpeed: 10
 --- !u!114 &485925804
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -523,6 +525,7 @@ MonoBehaviour:
   miningRange: 2.5
   miningPower: 1
   mineInterval: 0.3
+  heldItemController: {fileID: 0}
 --- !u!114 &485925805
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -539,6 +542,46 @@ MonoBehaviour:
   mainCamera: {fileID: 519420031}
   placeRange: 3.5
   previewSortingOrder: 4
+--- !u!114 &485925806
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 485925797}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6f8483a6dd282945a73a5682b4ed36c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeldItemController
+  playerAnim: {fileID: 0}
+  characterSprite: {fileID: 0}
+  holdOffset: {x: 0.36, y: -0.04}
+  itemTipOffset: {x: 0.16, y: 0.1}
+  itemScale: 0.72
+  floatAmplitude: 0.045
+  floatSpeed: 3.5
+  swingArcAngle: 80
+  restAngle: -8
+  swingDuration: 0.2
+--- !u!114 &485925807
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 485925797}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 862540f31297a9048a62d8868c524c33, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerAnimationController
+  characterSprite: {fileID: 0}
+  animator: {fileID: 0}
+  mainCamera: {fileID: 0}
+  bobSpeed: 14
+  bobHeight: 0.08
+  squashAmount: 0.06
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0

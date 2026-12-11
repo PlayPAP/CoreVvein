@@ -10,7 +10,7 @@ public class PlayerMining : MonoBehaviour
     [SerializeField] private float miningRange = 2.5f;
     [SerializeField] private int miningPower = 1;
     [SerializeField] private float mineInterval = 0.3f;
-
+    [SerializeField] private HeldItemController heldItemController;
     private Camera mainCamera;
     private float nextMineTime;
 
@@ -18,6 +18,7 @@ public class PlayerMining : MonoBehaviour
     {
         mainCamera = Camera.main;
         if (chunkManager == null) chunkManager = FindAnyObjectByType<ChunkManager>();
+        if (heldItemController == null) heldItemController = GetComponent<HeldItemController>();
     }
 
     private void Update()
@@ -36,6 +37,7 @@ public class PlayerMining : MonoBehaviour
         {
             if (AttemptMineAtMouse())
             {
+                if (heldItemController != null) heldItemController.TriggerSwing();
                 nextMineTime = Time.time + mineInterval;
             }
         }
