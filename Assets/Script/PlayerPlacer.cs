@@ -43,6 +43,7 @@ public class PlayerPlacer : MonoBehaviour
 
         if ((CraftingUI.Instance != null && CraftingUI.Instance.IsOpen) ||
             (ChestUI.Instance != null && ChestUI.Instance.IsOpen) ||
+            (AncientCoreUI.Instance != null && AncientCoreUI.Instance.IsOpen) ||
             (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()))
         {
             previewRenderer.enabled = false;

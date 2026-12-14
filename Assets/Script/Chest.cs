@@ -13,11 +13,25 @@ public class Chest : MonoBehaviour
 
     private void Awake()
     {
+        EnsureSlotsInitialized();
+    }
+
+    public void EnsureSlotsInitialized()
+    {
+        if (chestSlots != null && chestSlots.Length == slotCount) return;
+
         chestSlots = new InventorySlot[slotCount];
         for (int i = 0; i < slotCount; i++)
         {
             chestSlots[i] = new InventorySlot();
         }
+    }
+
+    public void SetSlotItem(int index, ItemData item, int count)
+    {
+        EnsureSlotsInitialized();
+        if (index < 0 || index >= chestSlots.Length || item == null || count <= 0) return;
+        chestSlots[index].Set(item, count);
     }
 
     private void Start()

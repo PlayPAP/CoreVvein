@@ -13,8 +13,16 @@ public class PlayerMining : MonoBehaviour
     [SerializeField] private int miningPower = 1;
     [SerializeField] private float defaultMineInterval = 0.3f;
 
+    [Header("Prismatic Core Pickaxe Effects")]
+    [SerializeField] private float prismaticLightRadius = 5f;
+    [SerializeField] private float prismaticLightDuration = 3f;
+    [SerializeField] private float prismaticMagnetMultiplier = 3f;
+    [SerializeField] private float prismaticMagnetScanRadius = 10f;
+
     private Camera mainCamera;
     private float nextMineTime;
+    private Vector2 lastStrikeCenter;
+    private readonly List<PrismaticStrikeLight> activeStrikeLights = new List<PrismaticStrikeLight>();
 
     private void Awake()
     {
@@ -30,18 +38,30 @@ public class PlayerMining : MonoBehaviour
 
         if ((CraftingUI.Instance != null && CraftingUI.Instance.IsOpen) ||
             (ChestUI.Instance != null && ChestUI.Instance.IsOpen) ||
+            (AncientCoreUI.Instance != null && AncientCoreUI.Instance.IsOpen) ||
             (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()))
         {
             return;
         }
 
+        ItemData equipped = InventoryManager.Instance != null ? InventoryManager.Instance.GetSelectedItem() : null;
+        if (equipped != null && equipped.isPrismaticCorePickaxe)
+        {
+            ExpandNearbyDroppedItemMagnet(prismaticMagnetScanRadius, prismaticMagnetMultiplier, 0.25f);
+        }
+
         if (Input.GetMouseButton(0) && Time.time >= nextMineTime)
         {
-            ItemData equipped = InventoryManager.Instance != null ? InventoryManager.Instance.GetSelectedItem() : null;
             float interval = GetCurrentMineInterval(equipped);
 
             if (AttemptMineAtMouse(equipped))
             {
+                if (equipped != null && equipped.isPrismaticCorePickaxe)
+                {
+                    SpawnPrismaticStrikeLight(lastStrikeCenter);
+                    ExpandNearbyDroppedItemMagnet(prismaticMagnetScanRadius, prismaticMagnetMultiplier, prismaticLightDuration);
+                }
+
                 if (heldItemController != null)
                 {
                     if (equipped != null && equipped.itemType == ItemType.Drill)
@@ -57,13 +77,19 @@ public class PlayerMining : MonoBehaviour
 
     private float GetCurrentMineInterval(ItemData equipped)
     {
+        float interval = defaultMineInterval;
         if (equipped != null &&
             (equipped.itemType == ItemType.Pickaxe || equipped.itemType == ItemType.Drill || equipped.itemType == ItemType.Hammer) &&
             equipped.mineInterval > 0f)
         {
-            return equipped.mineInterval;
+            interval = equipped.mineInterval;
         }
-        return defaultMineInterval;
+
+        float bonus = InventoryManager.Instance != null
+            ? InventoryManager.Instance.GetTotalMiningSpeedBonus()
+            : 0f;
+        float speedMult = Mathf.Max(0.2f, 1f + bonus);
+        return interval / speedMult;
     }
 
     private bool AttemptMineAtMouse(ItemData equipped)
@@ -94,6 +120,8 @@ public class PlayerMining : MonoBehaviour
         if (Vector2.Distance(transform.position, tileCenter) > miningRange)
             return false;
 
+        lastStrikeCenter = tileCenter;
+
         int currentPower = miningPower;
         if (equipped != null &&
             (equipped.itemType == ItemType.Pickaxe || equipped.itemType == ItemType.Drill || equipped.itemType == ItemType.Hammer))
@@ -101,10 +129,15 @@ public class PlayerMining : MonoBehaviour
             currentPower = equipped.miningPower;
         }
 
-        // 망치 광역 채광 처리
-        if (equipped != null && equipped.itemType == ItemType.Hammer && equipped.hammerAreaType != HammerAreaType.None)
+        // 망치 및 창세의 프리즘 곡괭이 광역 채광 처리
+        bool isPrismatic = equipped != null && equipped.isPrismaticCorePickaxe;
+        HammerAreaType areaType = isPrismatic
+            ? HammerAreaType.Box3x3
+            : (equipped != null && equipped.itemType == ItemType.Hammer ? equipped.hammerAreaType : HammerAreaType.None);
+
+        if (areaType != HammerAreaType.None)
         {
-            List<Vector2Int> targets = GetHammerTargetTiles(targetTilePos, tileCenter, equipped.hammerAreaType);
+            List<Vector2Int> targets = GetHammerTargetTiles(targetTilePos, tileCenter, areaType);
             bool hitAny = false;
 
             foreach (Vector2Int pos in targets)
@@ -115,11 +148,61 @@ public class PlayerMining : MonoBehaviour
                         hitAny = true;
                 }
             }
+
+            if (hitAny && isPrismatic)
+            {
+                SpawnPrismaticStrikeLight(tileCenter);
+            }
+
             return hitAny;
         }
 
         // 일반 / 곡괭이 / 드릴 단일 칸 채광
-        return chunkManager.DamageTile(targetTilePos, currentPower);
+        bool damaged = chunkManager.DamageTile(targetTilePos, currentPower);
+        if (damaged && isPrismatic)
+        {
+            SpawnPrismaticStrikeLight(tileCenter);
+        }
+
+        return damaged;
+    }
+
+    private void SpawnPrismaticStrikeLight(Vector2 worldPos)
+    {
+        Vector3 lightPos = new Vector3(worldPos.x, worldPos.y, 0f);
+        for (int i = activeStrikeLights.Count - 1; i >= 0; i--)
+        {
+            PrismaticStrikeLight existing = activeStrikeLights[i];
+            if (existing == null)
+            {
+                activeStrikeLights.RemoveAt(i);
+                continue;
+            }
+
+            if (Vector2.Distance(existing.transform.position, worldPos) <= 1.2f)
+            {
+                existing.Refresh(lightPos, prismaticLightRadius, prismaticLightDuration);
+                return;
+            }
+        }
+
+        GameObject lightObj = new GameObject("PrismaticStrikeLight");
+        lightObj.transform.position = lightPos;
+        PrismaticStrikeLight strikeLight = lightObj.AddComponent<PrismaticStrikeLight>();
+        strikeLight.Initialize(prismaticLightRadius, prismaticLightDuration);
+        activeStrikeLights.Add(strikeLight);
+    }
+
+    private void ExpandNearbyDroppedItemMagnet(float scanRadius, float multiplier, float duration)
+    {
+        Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, scanRadius);
+        for (int i = 0; i < hits.Length; i++)
+        {
+            if (hits[i] != null && hits[i].TryGetComponent(out DroppedItem dropped))
+            {
+                dropped.SetMagnetBoost(multiplier, duration);
+            }
+        }
     }
 
     private List<Vector2Int> GetHammerTargetTiles(Vector2Int originTile, Vector2 tileCenter, HammerAreaType areaType)

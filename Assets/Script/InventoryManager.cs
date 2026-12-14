@@ -36,6 +36,7 @@ public class InventoryManager : MonoBehaviour
     [SerializeField] private List<ItemData> startingItems = new List<ItemData>();
 
     public InventorySlot[] slots;
+    public InventorySlot[] accessorySlots = new InventorySlot[3];
     public InventorySlot heldSlot = new InventorySlot(); // 마우스로 집어 든 아이템
     public int selectedHotbarIndex = 0;
 
@@ -54,6 +55,15 @@ public class InventoryManager : MonoBehaviour
         for (int i = 0; i < totalSlots; i++)
         {
             slots[i] = new InventorySlot();
+        }
+
+        if (accessorySlots == null || accessorySlots.Length != 3)
+        {
+            accessorySlots = new InventorySlot[3];
+        }
+        for (int i = 0; i < accessorySlots.Length; i++)
+        {
+            if (accessorySlots[i] == null) accessorySlots[i] = new InventorySlot();
         }
     }
 
@@ -294,5 +304,76 @@ public class InventoryManager : MonoBehaviour
     {
         heldSlot.Clear();
         OnInventoryChanged?.Invoke();
+    }
+
+    public InventorySlot GetAccessorySlot(int accIndex)
+    {
+        if (accessorySlots == null || accIndex < 0 || accIndex >= accessorySlots.Length) return null;
+        return accessorySlots[accIndex];
+    }
+
+    /// <summary>
+    /// 장신구 슬롯 좌클릭: 장신구 장착 / 교환 / 회수
+    /// </summary>
+    public void OnAccessorySlotLeftClick(int accIndex)
+    {
+        if (accessorySlots == null || accIndex < 0 || accIndex >= accessorySlots.Length) return;
+
+        InventorySlot accSlot = accessorySlots[accIndex];
+        if (accSlot == null)
+        {
+            accSlot = new InventorySlot();
+            accessorySlots[accIndex] = accSlot;
+        }
+
+        if (heldSlot.IsEmpty)
+        {
+            if (accSlot.IsEmpty) return;
+
+            heldSlot.Set(accSlot.item, accSlot.count);
+            accSlot.Clear();
+        }
+        else
+        {
+            if (heldSlot.item == null || heldSlot.item.itemType != ItemType.Accessory)
+                return;
+
+            if (accSlot.IsEmpty)
+            {
+                accSlot.Set(heldSlot.item, heldSlot.count);
+                heldSlot.Clear();
+            }
+            else
+            {
+                ItemData tempItem = accSlot.item;
+                int tempCount = accSlot.count;
+                accSlot.Set(heldSlot.item, heldSlot.count);
+                heldSlot.Set(tempItem, tempCount);
+            }
+        }
+
+        OnInventoryChanged?.Invoke();
+    }
+
+    public float GetTotalVisionBonus() => SumAccessoryStats(item => item.visionBonus);
+
+    public float GetTotalMiningSpeedBonus() => SumAccessoryStats(item => item.miningSpeedBonus);
+
+    public float GetTotalMoveSpeedBonus() => SumAccessoryStats(item => item.moveSpeedBonus);
+
+    private float SumAccessoryStats(Func<ItemData, float> selector)
+    {
+        if (accessorySlots == null) return 0f;
+
+        float total = 0f;
+        for (int i = 0; i < accessorySlots.Length; i++)
+        {
+            InventorySlot slot = accessorySlots[i];
+            if (slot != null && !slot.IsEmpty && slot.item != null)
+            {
+                total += selector(slot.item);
+            }
+        }
+        return total;
     }
 }

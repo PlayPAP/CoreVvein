@@ -7,7 +7,8 @@ public enum ItemType
     Drill,
     Hammer,
     Tool,       // 횃불, 랜턴, 밧줄 등 도구
-    Block       // 설치 가능한 블록
+    Block,      // 설치 가능한 블록
+    Accessory   // 장신구 (고대 유물 등)
 }
 
 public enum HammerAreaType
@@ -36,6 +37,12 @@ public class ItemData : ScriptableObject
     [Header("Tool Settings")]
     public float mineInterval = 0.3f;
     public HammerAreaType hammerAreaType = HammerAreaType.None;
+    public bool isPrismaticCorePickaxe = false;
+
+    [Header("Accessory Stats")]
+    public float visionBonus = 0f;
+    public float miningSpeedBonus = 0f;
+    public float moveSpeedBonus = 0f;
     
     public GameObject placeablePrefab;  // 설치형 아이템일 때만 프리팹 연결
 }

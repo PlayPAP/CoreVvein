@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4d64e5d196e64e44bb9419f1dbcaff9, type: 3}
+  m_Name: Item_Relic_Crown
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  itemName: "\uC655\uAD00"
+  icon: {fileID: 6767094742811247704, guid: c86a5c4ceb01b524786fae783a32b4c5, type: 3}
+  description: "\uACE0\uB300 \uAD11\uBD80 \uC655\uC774 \uC4F0\uB358 \uAE08\uAD00. \uACE1\uAD2D\uC774\uC9C8\uC774 \uD55C\uACB0 \uBE68\uB77C\uC9C4\uB2E4."
+  itemType: 6
+  isStackable: 0
+  maxStack: 1
+  miningPower: 0
+  mineInterval: 0
+  hammerAreaType: 0
+  visionBonus: 0
+  miningSpeedBonus: 0.25
+  moveSpeedBonus: 0
+  placeablePrefab: {fileID: 0}

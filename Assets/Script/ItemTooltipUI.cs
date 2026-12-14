@@ -107,7 +107,7 @@ public class ItemTooltipUI : MonoBehaviour
                 details += $"\n채광 간격: {item.mineInterval:0.##}초";
             }
 
-            if (item.itemType == ItemType.Hammer)
+            if (item.itemType == ItemType.Hammer || item.hammerAreaType != HammerAreaType.None)
             {
                 string areaLabel = item.hammerAreaType switch
                 {
@@ -119,6 +119,12 @@ public class ItemTooltipUI : MonoBehaviour
                 details += $"\n채광 범위: <color=#80DEEA>{areaLabel}</color>";
             }
         }
+        else if (item.itemType == ItemType.Accessory)
+        {
+            details += BuildAccessoryStatLine("시야 반경", item.visionBonus, isPercent: false);
+            details += BuildAccessoryStatLine("채광 속도", item.miningSpeedBonus, isPercent: true);
+            details += BuildAccessoryStatLine("이동 속도", item.moveSpeedBonus, isPercent: true);
+        }
 
         if (!string.IsNullOrWhiteSpace(item.description))
         {
@@ -128,6 +134,19 @@ public class ItemTooltipUI : MonoBehaviour
         return details;
     }
 
+    private string BuildAccessoryStatLine(string label, float value, bool isPercent)
+    {
+        if (Mathf.Approximately(value, 0f)) return string.Empty;
+
+        string colorHex = value > 0f ? "#81C784" : "#EF5350";
+        string sign = value > 0f ? "+" : "";
+        string formatted = isPercent
+            ? $"{sign}{value * 100f:0.#}%"
+            : $"{sign}{value:0.##}";
+
+        return $"\n{label}: <color={colorHex}>{formatted}</color>";
+    }
+
     private string GetItemTypeLabel(ItemType type)
     {
         return type switch
@@ -135,6 +154,7 @@ public class ItemTooltipUI : MonoBehaviour
             ItemType.Pickaxe => "도구 · 곡괭이",
             ItemType.Drill => "도구 · 드릴",
             ItemType.Hammer => "도구 · 망치",
+            ItemType.Accessory => "장신구 · 고대 유물",
             _ => "자원 / 설치 아이템"
         };
     }

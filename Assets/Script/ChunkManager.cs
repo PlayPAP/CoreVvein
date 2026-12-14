@@ -17,11 +17,20 @@ public class ChunkManager : MonoBehaviour
         public float maxDistanceFromOrigin = 0f;
     }
 
+    [System.Serializable]
+    public class StratumIngotEntry
+    {
+        public float minDistanceFromOrigin = 0f;
+        public float maxDistanceFromOrigin = 0f;
+        public ItemData ingotItem;
+    }
+
     [Header("References")]
     [SerializeField] private Transform player;
     [SerializeField] private Transform gridParent;
     [SerializeField] private GameObject chunkPrefab;
     [SerializeField] private GameObject droppedItemPrefab;
+    [SerializeField] private WorldBiomeGenerator biomeGenerator;
 
     [Header("Tiles & Mineable Data")]
     [SerializeField] private TileBase groundTile;
@@ -43,12 +52,19 @@ public class ChunkManager : MonoBehaviour
     [SerializeField] private float noiseScale = 0.08f;
     [SerializeField] private int seed = 12345;
 
+    [Header("Relic Rooms & Chest Loot")]
+    [SerializeField] private GameObject chestPrefab;
+    [SerializeField] private List<ItemData> relicPool = new List<ItemData>();
+    [SerializeField] private ItemData torchItem;
+    [SerializeField] private List<StratumIngotEntry> stratumIngots = new List<StratumIngotEntry>();
+
     private Tilemap groundLayer;
     private Tilemap shadowLayer;
     private Tilemap wallFrontLayer;
     private Tilemap wallTopLayer;
 
     private HashSet<Vector2Int> loadedChunks = new HashSet<Vector2Int>();
+    private HashSet<Vector2Int> spawnedRelicRooms = new HashSet<Vector2Int>();
     private Dictionary<TileBase, TileData> tileDataLookup = new Dictionary<TileBase, TileData>();
     private Dictionary<Vector2Int, TileBase> modifiedWalls = new Dictionary<Vector2Int, TileBase>();
     private Dictionary<Vector2Int, int> currentTileHealth = new Dictionary<Vector2Int, int>();
@@ -64,6 +80,8 @@ public class ChunkManager : MonoBehaviour
 
     private void Awake()
     {
+        if (biomeGenerator == null) biomeGenerator = GetComponent<WorldBiomeGenerator>();
+
         foreach (TileData data in mineableTileList)
         {
             if (data != null && data.tileAsset != null && !tileDataLookup.ContainsKey(data.tileAsset))
@@ -101,7 +119,7 @@ public class ChunkManager : MonoBehaviour
         TilemapRenderer tmr = go.GetComponent<TilemapRenderer>();
         if (tmr == null) tmr = go.AddComponent<TilemapRenderer>();
         tmr.sortingOrder = sortingOrder;
-        tmr.mode = (sortingOrder == 0 || sortingOrder == 5)
+        tmr.mode = (sortingOrder == 5)
             ? TilemapRenderer.Mode.Individual
             : TilemapRenderer.Mode.Chunk;
 
@@ -249,7 +267,6 @@ public class ChunkManager : MonoBehaviour
             topSprite = autoTile.m_DefaultSprite;
         }
 
-        // Read/Write가 꺼져 있거나 스프라이트가 없으면 기존 폴백 타일 사용
         if (topSprite == null || topSprite.texture == null || !topSprite.texture.isReadable)
         {
             return CreateStratifiedFrontTile(
@@ -268,9 +285,9 @@ public class ChunkManager : MonoBehaviour
         int startX = Mathf.RoundToInt(rect.x);
         int startY = Mathf.RoundToInt(rect.y);
 
-        int outSize = 64; // _x4 규격 통일 (PPU = 64)
-        int visibleFrontHeight = Mathf.RoundToInt(outSize * wallTopHeightOffset); // 약 29px
-        int dotScale = 4; // 64x64 기준 1도트 = 4x4px
+        int outSize = 64;
+        int visibleFrontHeight = Mathf.RoundToInt(outSize * wallTopHeightOffset);
+        int dotScale = 4;
 
         Texture2D tex = new Texture2D(outSize, outSize, TextureFormat.RGBA32, false);
         tex.filterMode = FilterMode.Point;
@@ -278,7 +295,6 @@ public class ChunkManager : MonoBehaviour
 
         for (int y = 0; y < outSize; y++)
         {
-            // 도트 격자(4px 단위)로 스냅해 픽셀 일관성 유지
             int snappedY = (y / dotScale) * dotScale;
             float v = Mathf.Clamp01((float)snappedY / Mathf.Max(1, visibleFrontHeight - dotScale));
             int sampleY = startY + Mathf.Clamp(Mathf.FloorToInt(v * (srcH - 1)), 0, srcH - 1);
@@ -293,17 +309,14 @@ public class ChunkManager : MonoBehaviour
 
                 if (y < dotScale)
                 {
-                    // 최하단 1도트(4px): 바닥과 분리되는 어두운 외곽선
                     baseCol *= 0.24f;
                 }
                 else if (y >= visibleFrontHeight - dotScale && y < visibleFrontHeight)
                 {
-                    // 윗면 바로 아래 경계 1도트(4px): 살짝 밝은 상단 턱
                     baseCol *= 0.85f;
                 }
                 else
                 {
-                    // 앞면 본체: 윗면보다 어둡게 톤다운(0.65배) + 중간 가로 지층 음영
                     float shade = (snappedY == 12 && ((snappedX / dotScale) % 5 != 0)) ? 0.50f : 0.65f;
                     baseCol *= shade;
                 }
@@ -390,6 +403,9 @@ public class ChunkManager : MonoBehaviour
     {
         int startX = chunkCoord.x * chunkSize;
         int startY = chunkCoord.y * chunkSize;
+
+        TrySpawnRelicRoomsInChunk(startX, startY);
+
         BoundsInt bounds = new BoundsInt(startX, startY, 0, chunkSize, chunkSize, 1);
         int total = chunkSize * chunkSize;
 
@@ -407,7 +423,10 @@ public class ChunkManager : MonoBehaviour
                 int globalY = startY + y;
                 Vector2Int globalPos = new Vector2Int(globalX, globalY);
 
-                groundTiles[idx] = groundTile;
+                BiomeDefinition biome = biomeGenerator != null ? biomeGenerator.GetBiomeAt(globalPos) : null;
+                groundTiles[idx] = (biome != null && biome.overrideFloorTile != null)
+                    ? biome.overrideFloorTile
+                    : groundTile;
 
                 TileBase currentWall = null;
                 if (modifiedWalls.TryGetValue(globalPos, out TileBase savedWall))
@@ -416,7 +435,7 @@ public class ChunkManager : MonoBehaviour
                 }
                 else if (IsWallAt(globalX, globalY))
                 {
-                    currentWall = GetDefaultWallTileAt(globalX, globalY);
+                    currentWall = GetDefaultWallTileAt(globalX, globalY, biome);
                 }
 
                 topTiles[idx] = currentWall;
@@ -444,21 +463,37 @@ public class ChunkManager : MonoBehaviour
         wallFrontLayer.SetTilesBlock(bounds, frontTiles);
         wallTopLayer.SetTilesBlock(bounds, topTiles);
 
+        // 바이옴별 바닥·벽 윗면·벽 앞면 색조 적용
         for (int y = 0; y < chunkSize; y++)
         {
             for (int x = 0; x < chunkSize; x++)
             {
-                if (topTiles[y * chunkSize + x] != null)
+                int idx = y * chunkSize + x;
+                int globalX = startX + x;
+                int globalY = startY + y;
+                Vector2Int globalPos = new Vector2Int(globalX, globalY);
+                Vector3Int cellPos = new Vector3Int(globalX, globalY, 0);
+
+                BiomeDefinition biome = biomeGenerator != null ? biomeGenerator.GetBiomeAt(globalPos) : null;
+
+                groundLayer.SetTileFlags(cellPos, TileFlags.None);
+                groundLayer.SetColor(cellPos, biome != null ? biome.floorTint : Color.white);
+
+                TileBase wall = topTiles[idx];
+                if (wall != null)
                 {
-                    Vector3Int cellPos = new Vector3Int(startX + x, startY + y, 0);
                     wallTopLayer.SetTileFlags(cellPos, TileFlags.None);
-                    wallTopLayer.SetColor(cellPos, wallTopTint);
+                    wallTopLayer.SetColor(cellPos, GetWallTopColorAt(globalPos, wall, biome));
+
+                    wallFrontLayer.SetTileFlags(cellPos, TileFlags.None);
+                    wallFrontLayer.SetColor(cellPos, GetWallFrontColorAt(globalPos, wall, biome));
                 }
             }
         }
 
         loadedChunks.Add(chunkCoord);
         RefreshChunkBorderRules(chunkCoord);
+        ReapplyBorderColors(chunkCoord, includeInnerWallEdge: true);
     }
 
     private void UnloadChunk(Vector2Int chunkCoord)
@@ -474,6 +509,7 @@ public class ChunkManager : MonoBehaviour
         wallTopLayer.SetTilesBlock(bounds, emptyTiles);
 
         loadedChunks.Remove(chunkCoord);
+        ReapplyBorderColors(chunkCoord, includeInnerWallEdge: false);
     }
 
     private void RefreshChunkBorderRules(Vector2Int chunkCoord)
@@ -501,6 +537,12 @@ public class ChunkManager : MonoBehaviour
         if (modifiedWalls.TryGetValue(pos, out TileBase saved))
             return saved != null;
 
+        if (biomeGenerator != null)
+        {
+            BiomeDefinition biome = biomeGenerator.GetBiomeAt(pos);
+            return !biomeGenerator.IsOpenCavern(pos, biome);
+        }
+
         if (Mathf.Abs(globalX) <= 2 && Mathf.Abs(globalY) <= 2)
             return false;
 
@@ -516,8 +558,18 @@ public class ChunkManager : MonoBehaviour
         return (topTile == oreTile && oreTile != null) ? runtimeOreFrontTile : runtimeWallFrontTile;
     }
 
-    private TileBase GetDefaultWallTileAt(int globalX, int globalY)
+    private TileBase GetDefaultWallTileAt(int globalX, int globalY, BiomeDefinition biome)
     {
+        Vector2Int pos = new Vector2Int(globalX, globalY);
+        if (biomeGenerator != null && biomeGenerator.IsRelicWallAt(pos))
+        {
+            return wallTile;
+        }
+
+        Vector2 seedOffset = biomeGenerator != null
+            ? biomeGenerator.NoiseOffset
+            : new Vector2(seed, seed);
+
         if (oreEntries != null && oreEntries.Count > 0)
         {
             float distFromOrigin = Mathf.Sqrt(globalX * globalX + globalY * globalY);
@@ -527,10 +579,11 @@ public class ChunkManager : MonoBehaviour
                 OreSpawnEntry entry = oreEntries[i];
                 if (entry.oreTopTile == null || distFromOrigin < entry.minDistanceFromOrigin) continue;
                 if (entry.maxDistanceFromOrigin > 0f && distFromOrigin > entry.maxDistanceFromOrigin) continue;
+                if (biomeGenerator != null && !biomeGenerator.IsOreAllowed(entry.oreName, biome)) continue;
 
                 float oreNoise = Mathf.PerlinNoise(
-                    (globalX + seed + entry.noiseOffset) * 0.15f,
-                    (globalY + seed + entry.noiseOffset) * 0.15f
+                    (globalX + seedOffset.x + entry.noiseOffset) * 0.15f,
+                    (globalY + seedOffset.y + entry.noiseOffset) * 0.15f
                 );
 
                 if (oreNoise > entry.noiseThreshold)
@@ -538,11 +591,95 @@ public class ChunkManager : MonoBehaviour
                     return entry.oreTopTile;
                 }
             }
-            return wallTile;
+
+            return (biome != null && biome.overrideWallTile != null) ? biome.overrideWallTile : wallTile;
         }
 
-        float fallbackNoise = Mathf.PerlinNoise((globalX + seed + 500) * 0.15f, (globalY + seed + 500) * 0.15f);
+        float fallbackNoise = Mathf.PerlinNoise(
+            (globalX + seedOffset.x + 500f) * 0.15f,
+            (globalY + seedOffset.y + 500f) * 0.15f
+        );
         return (oreTile != null && fallbackNoise > 0.72f) ? oreTile : wallTile;
+    }
+
+    private Color GetWallTopColorAt(Vector2Int globalPos, TileBase tile, BiomeDefinition cachedBiome = null)
+    {
+        if (tile == null || IsOreTile(tile)) return wallTopTint;
+        if (biomeGenerator != null && biomeGenerator.IsRelicWallAt(globalPos))
+            return wallTopTint * biomeGenerator.RelicWallTint;
+
+        BiomeDefinition biome = cachedBiome ?? (biomeGenerator != null ? biomeGenerator.GetBiomeAt(globalPos) : null);
+        return biome != null ? wallTopTint * biome.wallTint : wallTopTint;
+    }
+
+    private Color GetWallFrontColorAt(Vector2Int globalPos, TileBase tile, BiomeDefinition cachedBiome = null)
+    {
+        if (tile == null || IsOreTile(tile)) return Color.white;
+        if (biomeGenerator != null && biomeGenerator.IsRelicWallAt(globalPos))
+            return biomeGenerator.RelicWallTint;
+
+        BiomeDefinition biome = cachedBiome ?? (biomeGenerator != null ? biomeGenerator.GetBiomeAt(globalPos) : null);
+        return biome != null ? biome.wallTint : Color.white;
+    }
+
+    private Color GetWallTopDisplayColor(Vector2Int globalPos, TileBase tile, BiomeDefinition cachedBiome = null)
+    {
+        Color baseTop = GetWallTopColorAt(globalPos, tile, cachedBiome);
+        if (currentTileHealth.TryGetValue(globalPos, out int hp) &&
+            tileDataLookup.TryGetValue(tile, out TileData data))
+        {
+            int maxHp = GetMaxTileHealthAt(globalPos, data);
+            float ratio = (float)hp / Mathf.Max(1, maxHp);
+            return Color.Lerp(baseTop * 0.45f, baseTop, ratio);
+        }
+        return baseTop;
+    }
+
+    private void ReapplyBorderColors(Vector2Int chunkCoord, bool includeInnerWallEdge)
+    {
+        int startX = chunkCoord.x * chunkSize;
+        int startY = chunkCoord.y * chunkSize;
+        int minOffset = -1;
+        int maxOffset = chunkSize;
+
+        for (int y = minOffset; y <= maxOffset; y++)
+        {
+            for (int x = minOffset; x <= maxOffset; x++)
+            {
+                bool isOuterRing = x == -1 || x == chunkSize || y == -1 || y == chunkSize;
+                bool isInnerEdge = !isOuterRing && (x == 0 || x == chunkSize - 1 || y == 0 || y == chunkSize - 1);
+
+                if (!isOuterRing && !(includeInnerWallEdge && isInnerEdge))
+                    continue;
+
+                Vector2Int globalPos = new Vector2Int(startX + x, startY + y);
+                Vector3Int cellPos = new Vector3Int(globalPos.x, globalPos.y, 0);
+                BiomeDefinition biome = biomeGenerator != null ? biomeGenerator.GetBiomeAt(globalPos) : null;
+
+                if (isOuterRing && groundLayer.HasTile(cellPos))
+                {
+                    groundLayer.SetTileFlags(cellPos, TileFlags.None);
+                    groundLayer.SetColor(cellPos, biome != null ? biome.floorTint : Color.white);
+                }
+
+                TileBase wall = wallTopLayer.GetTile(cellPos);
+                if (wall != null)
+                {
+                    wallTopLayer.SetTileFlags(cellPos, TileFlags.None);
+                    wallTopLayer.SetColor(cellPos, GetWallTopDisplayColor(globalPos, wall, biome));
+                }
+            }
+        }
+    }
+
+    private int GetMaxTileHealthAt(Vector2Int globalPos, TileData data)
+    {
+        if (data == null) return 1;
+        if (biomeGenerator == null || IsOreTile(data.tileAsset)) return data.maxHealth;
+
+        BiomeDefinition biome = biomeGenerator.GetBiomeAt(globalPos);
+        float mult = biome != null ? Mathf.Max(0.1f, biome.wallHealthMultiplier) : 1f;
+        return Mathf.Max(1, Mathf.RoundToInt(data.maxHealth * mult));
     }
 
     public bool HasMineableTile(Vector2Int globalTilePos)
@@ -557,7 +694,7 @@ public class ChunkManager : MonoBehaviour
 
     public bool DamageTile(Vector2Int globalTilePos, int damage)
     {
-        // 1) 설치물(횃불, 작업대, 상자) 채광 부분
+        // 1) 설치물(횃불, 작업대, 상자) 채광
         if (placedObjects.TryGetValue(globalTilePos, out GameObject placedObj) && placedObj != null)
         {
             if (placedObj.TryGetComponent(out PlaceableObject placeable))
@@ -578,7 +715,7 @@ public class ChunkManager : MonoBehaviour
             }
         }
 
-        // 2) 기존 벽/광석 타일 채광 로직 (아래 기존 코드 그대로 유지)
+        // 2) 벽/광석 타일 채광
         Vector3Int cellPos = new Vector3Int(globalTilePos.x, globalTilePos.y, 0);
         TileBase currentTile = wallTopLayer.GetTile(cellPos);
         if (currentTile == null || !tileDataLookup.TryGetValue(currentTile, out TileData data))
@@ -587,24 +724,26 @@ public class ChunkManager : MonoBehaviour
         if (damage < data.requiredMiningPower)
             return false;
 
+        int maxHp = GetMaxTileHealthAt(globalTilePos, data);
         if (!currentTileHealth.TryGetValue(globalTilePos, out int hp))
         {
-            hp = data.maxHealth;
+            hp = maxHp;
         }
 
         hp -= damage;
 
-        // 2) 벽/광석 타일 hp -= damage; 아래의 if (hp > 0) / else 부분
         if (hp > 0)
         {
             currentTileHealth[globalTilePos] = hp;
-            float ratio = (float)hp / data.maxHealth;
+            float ratio = (float)hp / maxHp;
 
+            Color baseTop = GetWallTopColorAt(globalTilePos, currentTile);
             wallTopLayer.SetTileFlags(cellPos, TileFlags.None);
-            wallTopLayer.SetColor(cellPos, Color.Lerp(wallTopTint * 0.45f, wallTopTint, ratio));
+            wallTopLayer.SetColor(cellPos, Color.Lerp(baseTop * 0.45f, baseTop, ratio));
 
+            Color baseFront = GetWallFrontColorAt(globalTilePos, currentTile);
             wallFrontLayer.SetTileFlags(cellPos, TileFlags.None);
-            wallFrontLayer.SetColor(cellPos, Color.Lerp(Color.gray, Color.white, ratio));
+            wallFrontLayer.SetColor(cellPos, Color.Lerp(baseFront * 0.5f, baseFront, ratio));
 
             if (SFXManager.Instance != null)
             {
@@ -646,7 +785,16 @@ public class ChunkManager : MonoBehaviour
             {
                 for (int dy = -1; dy <= 1; dy++)
                 {
-                    wallTopLayer.RefreshTile(new Vector3Int(globalTilePos.x + dx, globalTilePos.y + dy, 0));
+                    Vector2Int nPos = new Vector2Int(globalTilePos.x + dx, globalTilePos.y + dy);
+                    Vector3Int nCell = new Vector3Int(nPos.x, nPos.y, 0);
+                    wallTopLayer.RefreshTile(nCell);
+
+                    TileBase nWall = wallTopLayer.GetTile(nCell);
+                    if (nWall != null)
+                    {
+                        wallTopLayer.SetTileFlags(nCell, TileFlags.None);
+                        wallTopLayer.SetColor(nCell, GetWallTopDisplayColor(nPos, nWall));
+                    }
                 }
             }
         }
@@ -673,6 +821,8 @@ public class ChunkManager : MonoBehaviour
                 ? GetFrontTileForWall(top)
                 : runtimeInteriorColliderTile;
             wallFrontLayer.SetTile(cellPos, front);
+            wallFrontLayer.SetTileFlags(cellPos, TileFlags.None);
+            wallFrontLayer.SetColor(cellPos, GetWallFrontColorAt(globalPos, top));
             shadowLayer.SetTile(cellPos, null);
         }
         else
@@ -713,7 +863,6 @@ public class ChunkManager : MonoBehaviour
         if (wallTopLayer == null) return false;
         Vector3Int cellPos = new Vector3Int(globalTilePos.x, globalTilePos.y, 0);
 
-        // 벽이나 광석이 없는 빈 바닥이고, 이미 다른 설치물이 없어야 설치 가능
         return wallTopLayer.GetTile(cellPos) == null && !placedObjects.ContainsKey(globalTilePos);
     }
 
@@ -731,5 +880,133 @@ public class ChunkManager : MonoBehaviour
     public void RemovePlacedObject(Vector2Int globalTilePos)
     {
         placedObjects.Remove(globalTilePos);
+    }
+
+    private void TrySpawnRelicRoomsInChunk(int startX, int startY)
+    {
+        if (biomeGenerator == null) return;
+
+        List<WorldBiomeGenerator.RelicRoomInfo> rooms = biomeGenerator.GetRelicRoomsInBounds(
+            startX,
+            startY,
+            startX + chunkSize - 1,
+            startY + chunkSize - 1
+        );
+
+        int halfExtent = biomeGenerator.RelicRoomHalfExtent;
+        int wallRadius = halfExtent + 1;
+
+        for (int i = 0; i < rooms.Count; i++)
+        {
+            WorldBiomeGenerator.RelicRoomInfo room = rooms[i];
+            if (spawnedRelicRooms.Contains(room.center)) continue;
+
+            spawnedRelicRooms.Add(room.center);
+
+            // 방 내부(-3 ~ +3) 및 출입구 타일을 빈 바닥으로 확정 기록해 청크 재로드 시에도 형태 유지
+            for (int dx = -wallRadius; dx <= wallRadius; dx++)
+            {
+                for (int dy = -wallRadius; dy <= wallRadius; dy++)
+                {
+                    int maxAbs = Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy));
+                    bool isInterior = maxAbs <= halfExtent;
+                    bool isDoorway = maxAbs == wallRadius && biomeGenerator.IsEntranceTile(room, dx, dy);
+
+                    if (!isInterior && !isDoorway) continue;
+
+                    Vector2Int pos = new Vector2Int(room.center.x + dx, room.center.y + dy);
+                    if (!modifiedWalls.ContainsKey(pos))
+                    {
+                        modifiedWalls[pos] = null;
+                    }
+                }
+            }
+
+            if (chestPrefab != null && !placedObjects.ContainsKey(room.center))
+            {
+                Vector3 chestPos = new Vector3(room.center.x + 0.5f, room.center.y + 0.5f, 0f);
+                GameObject chestObj = Instantiate(chestPrefab, chestPos, Quaternion.identity);
+                RegisterPlacedObject(room.center, chestObj);
+
+                if (chestObj.TryGetComponent(out PlaceableObject placeable))
+                {
+                    placeable.gridPos = room.center;
+                }
+
+                if (chestObj.TryGetComponent(out Chest chest))
+                {
+                    PopulateRelicChest(chest, room);
+                }
+            }
+        }
+    }
+
+    private void PopulateRelicChest(Chest chest, WorldBiomeGenerator.RelicRoomInfo room)
+    {
+        chest.EnsureSlotsInitialized();
+        System.Random prng = new System.Random(room.roomSeed ^ 0x517cc1b7);
+
+        ItemData relic = PickValidRelic(prng);
+        if (relic != null)
+        {
+            chest.SetSlotItem(0, relic, 1);
+        }
+
+        int slotIndex = 1;
+        if (torchItem != null)
+        {
+            int torchCount = prng.Next(3, 6);
+            chest.SetSlotItem(slotIndex++, torchItem, torchCount);
+        }
+
+        ItemData ingot = PickStratumIngot(room.center.magnitude, prng);
+        if (ingot != null && slotIndex < chest.slotCount)
+        {
+            int ingotCount = prng.Next(1, 3);
+            chest.SetSlotItem(slotIndex, ingot, ingotCount);
+        }
+    }
+
+    private ItemData PickValidRelic(System.Random prng)
+    {
+        if (relicPool == null || relicPool.Count == 0) return null;
+
+        List<ItemData> valid = new List<ItemData>(relicPool.Count);
+        for (int i = 0; i < relicPool.Count; i++)
+        {
+            if (relicPool[i] != null) valid.Add(relicPool[i]);
+        }
+
+        if (valid.Count == 0) return null;
+        return valid[prng.Next(0, valid.Count)];
+    }
+
+    private ItemData PickStratumIngot(float distanceFromOrigin, System.Random prng)
+    {
+        if (stratumIngots == null || stratumIngots.Count == 0) return null;
+
+        List<ItemData> candidates = new List<ItemData>();
+        for (int i = 0; i < stratumIngots.Count; i++)
+        {
+            StratumIngotEntry entry = stratumIngots[i];
+            if (entry == null || entry.ingotItem == null) continue;
+            if (distanceFromOrigin < entry.minDistanceFromOrigin) continue;
+            if (entry.maxDistanceFromOrigin > 0f && distanceFromOrigin > entry.maxDistanceFromOrigin) continue;
+            candidates.Add(entry.ingotItem);
+        }
+
+        if (candidates.Count == 0)
+        {
+            for (int i = 0; i < stratumIngots.Count; i++)
+            {
+                if (stratumIngots[i] != null && stratumIngots[i].ingotItem != null)
+                {
+                    candidates.Add(stratumIngots[i].ingotItem);
+                }
+            }
+        }
+
+        if (candidates.Count == 0) return null;
+        return candidates[prng.Next(0, candidates.Count)];
     }
 }
