@@ -46,6 +46,14 @@ public class ChestSlotUI : MonoBehaviour, IPointerClickHandler
                 countText.text = (slot.item.isStackable && slot.count > 1) ? slot.count.ToString() : "";
             }
         }
+        var trigger = GetComponent<ItemTooltipTrigger>();
+        if (trigger != null)
+        {
+            if (slot != null && !slot.IsEmpty && slot.item != null)
+                trigger.SetItem(slot.item, slot.count);
+            else
+                trigger.SetItem(null, 0);
+        }
     }
 
     public void OnPointerClick(PointerEventData eventData)

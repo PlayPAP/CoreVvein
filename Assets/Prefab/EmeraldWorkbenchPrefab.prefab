@@ -157,11 +157,15 @@ MonoBehaviour:
   interactPrompt: {fileID: 0}
   workbenchTitle: "\uC791\uC5C5\uB300 \uC81C\uC791"
   recipes:
-  - {fileID: 11400000, guid: cca43f0839afc334098431a75b822923, type: 2}
-  - {fileID: 11400000, guid: 3a76c0adeb507c3429f02e91c9b2ab0a, type: 2}
+  - {fileID: 11400000, guid: 43e9ec584d9d51f42a9fffd574797ba8, type: 2}
   - {fileID: 11400000, guid: 88698438a62422e48bc4cb8545d5ffac, type: 2}
+  - {fileID: 11400000, guid: 3a76c0adeb507c3429f02e91c9b2ab0a, type: 2}
   - {fileID: 11400000, guid: eadd5c1a8f599c046a56293fe27aab87, type: 2}
-  - {fileID: 11400000, guid: 5542782d759238f4aace81e80d6ec673, type: 2}
+  - {fileID: 11400000, guid: b4a6b3ebc67fbbc4abadf1714b59c1f2, type: 2}
+  - {fileID: 11400000, guid: 6daca7a3f95000340841b138bb307d8f, type: 2}
+  - {fileID: 11400000, guid: dd2a2e3d3038e5d4c851fdfcb52b6b36, type: 2}
+  - {fileID: 11400000, guid: fa2e609629c30584881462f595944ec6, type: 2}
+  - {fileID: 11400000, guid: 5e11d2a874ae99e46b10d51edd20f603, type: 2}
 --- !u!114 &4224519965311472075
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -174,7 +178,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3213d3cbe5494ea4cbe2f88e35de3195, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlaceableObject
-  itemData: {fileID: 11400000, guid: a35b47cf30910b944928101427f9c89c, type: 2}
+  itemData: {fileID: 11400000, guid: 20ab65e6c49d7004e91f653cfcdff241, type: 2}
   maxHealth: 6
   requiredMiningPower: 1
   gridPos: {x: 0, y: 0}

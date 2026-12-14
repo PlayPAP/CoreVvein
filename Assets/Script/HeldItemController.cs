@@ -18,9 +18,14 @@ public class HeldItemController : MonoBehaviour
     [SerializeField] private float restAngle = -8f;
     [SerializeField] private float swingDuration = 0.18f;
 
+    [Header("Drill Vibration")]
+    [SerializeField] private float drillThrustDistance = 0.06f;
+    [SerializeField] private float drillVibrationSpeed = 60f;
+
     private Transform handPivot;
     private SpriteRenderer itemRenderer;
     private float swingTimer = -1f;
+    private float drillActiveTimer = 0f;
 
     private void Awake()
     {
@@ -57,9 +62,13 @@ public class HeldItemController : MonoBehaviour
         bool facingRight = playerAnim != null ? playerAnim.IsFacingRight : true;
         float dirSign = facingRight ? 1f : -1f;
 
-        // 채광 중에는 위아래 부유를 멈춰 손 위치 고정
-        float bob = (swingTimer >= 0f) ? 0f : Mathf.Sin(Time.time * floatSpeed) * floatAmplitude;
-        handPivot.localPosition = new Vector3(holdOffset.x * dirSign, holdOffset.y + bob, 0f);
+        if (drillActiveTimer > 0f) drillActiveTimer -= Time.deltaTime;
+        bool isDrilling = selected.itemType == ItemType.Drill && drillActiveTimer > 0f;
+
+        float bob = (swingTimer >= 0f || isDrilling) ? 0f : Mathf.Sin(Time.time * floatSpeed) * floatAmplitude;
+        float drillThrust = isDrilling ? Mathf.Sin(Time.time * drillVibrationSpeed) * drillThrustDistance * dirSign : 0f;
+
+        handPivot.localPosition = new Vector3(holdOffset.x * dirSign + drillThrust, holdOffset.y + bob, 0f);
         handPivot.localScale = new Vector3(dirSign, 1f, 1f);
 
         if (characterSprite != null)
@@ -68,34 +77,17 @@ public class HeldItemController : MonoBehaviour
             itemRenderer.sortingOrder = characterSprite.sortingOrder + 1;
         }
 
-        // 70도 딱딱한 스냅 스윙 각도 계산
-        float currentAngle = restAngle;
-        if (swingTimer >= 0f)
+        float currentAngle = isDrilling ? 0f : restAngle;
+        if (!isDrilling && swingTimer >= 0f)
         {
             swingTimer += Time.deltaTime;
             float t = Mathf.Clamp01(swingTimer / swingDuration);
-            float halfArc = swingArcAngle * 0.5f; // +35° ~ -35° = 총 70°
+            float halfArc = swingArcAngle * 0.5f;
 
-            if (t < 0.25f)
-            {
-                // 1) 뒤로 딱 젖힌 상태로 고정 (+35°)
-                currentAngle = halfArc;
-            }
-            else if (t < 0.38f)
-            {
-                // 2) 중간 각도 1프레임 스냅 (0°)
-                currentAngle = 0f;
-            }
-            else if (t < 0.82f)
-            {
-                // 3) 아래로 내려찍고 타격 지점에서 딱 멈춤 (-35° 경직 유지)
-                currentAngle = -halfArc;
-            }
-            else
-            {
-                // 4) 기본 각도로 복귀
-                currentAngle = restAngle;
-            }
+            if (t < 0.25f) currentAngle = halfArc;
+            else if (t < 0.38f) currentAngle = 0f;
+            else if (t < 0.82f) currentAngle = -halfArc;
+            else currentAngle = restAngle;
 
             if (t >= 1f) swingTimer = -1f;
         }
@@ -105,6 +97,13 @@ public class HeldItemController : MonoBehaviour
 
     public void TriggerSwing()
     {
+        drillActiveTimer = 0f;
         swingTimer = 0f;
+    }
+
+    public void TriggerDrill(float duration)
+    {
+        swingTimer = -1f;
+        drillActiveTimer = Mathf.Max(drillActiveTimer, duration);
     }
 }

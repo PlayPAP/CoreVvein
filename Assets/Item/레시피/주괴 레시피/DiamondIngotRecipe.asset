@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab0f7f2e8bc8a7e4584f1a43754ed178, type: 3}
+  m_Name: DiamondIngotRecipe
+  m_EditorClassIdentifier: Assembly-CSharp::CraftingRecipe
+  recipeName: "\uB2E4\uC774\uC544 \uC8FC\uAD34"
+  ingredients:
+  - item: {fileID: 11400000, guid: 01449494feaf31345997d0f911549473, type: 2}
+    amount: 3
+  resultItem: {fileID: 11400000, guid: 71c9970a702b4ac4486d05c359ab61dd, type: 2}
+  resultAmount: 1

@@ -276,4 +276,23 @@ public class InventoryManager : MonoBehaviour
     {
         OnInventoryChanged?.Invoke();
     }
+
+    public InventorySlot GetSlot(int index)
+    {
+        if (slots == null || index < 0 || index >= slots.Length) return null;
+        return slots[index];
+    }
+
+    public void ClearSlot(int index)
+    {
+        if (slots == null || index < 0 || index >= slots.Length) return;
+        slots[index].Clear();
+        OnInventoryChanged?.Invoke();
+    }
+
+    public void ClearHeldSlot()
+    {
+        heldSlot.Clear();
+        OnInventoryChanged?.Invoke();
+    }
 }

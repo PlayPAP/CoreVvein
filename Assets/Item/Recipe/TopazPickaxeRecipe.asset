@@ -15,6 +15,6 @@ MonoBehaviour:
   recipeName: "\uD1A0\uD30C\uC988 \uACE1\uAD2D\uC774"
   ingredients:
   - item: {fileID: 11400000, guid: f09226ac630d09a479eb446cdeb15fe5, type: 2}
-    amount: 5
+    amount: 4
   resultItem: {fileID: 11400000, guid: 141a7e74c65e1f14cb174e6b6e883aab, type: 2}
   resultAmount: 1

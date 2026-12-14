@@ -18,4 +18,6 @@ MonoBehaviour:
   isStackable: 0
   maxStack: 1
   miningPower: 201
+  mineInterval: 0.3
+  hammerAreaType: 0
   placeablePrefab: {fileID: 0}

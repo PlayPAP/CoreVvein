@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4d64e5d196e64e44bb9419f1dbcaff9, type: 3}
+  m_Name: Item_TopazHammer
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  itemName: "\uD1A0\uD30C\uC988 \uD574\uBA38"
+  icon: {fileID: 2793301641816687922, guid: 4a3fbd97843064c44b16302da1eaac91, type: 3}
+  itemType: 3
+  isStackable: 0
+  maxStack: 1
+  miningPower: 42
+  mineInterval: 0.32
+  hammerAreaType: 1
+  placeablePrefab: {fileID: 0}

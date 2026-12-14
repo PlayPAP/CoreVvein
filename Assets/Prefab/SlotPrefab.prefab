@@ -378,6 +378,7 @@ GameObject:
   - component: {fileID: 5666058141663052473}
   - component: {fileID: 6279620327993013865}
   - component: {fileID: 2285228814646298298}
+  - component: {fileID: -734528354209297524}
   m_Layer: 5
   m_Name: SlotPrefab
   m_TagString: Untagged
@@ -461,6 +462,20 @@ MonoBehaviour:
   iconImage: {fileID: 8867083322340184714}
   countText: {fileID: 588570885588793853}
   selectedBorder: {fileID: 3868188415939334972}
+--- !u!114 &-734528354209297524
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3982529917954813543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 75f6c33e2d202bd43b3a591eac3dbe7d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ItemTooltipTrigger
+  autoDetectInventoryIndex: 1
+  manualSlotIndex: -1
 --- !u!1 &4547429283525479169
 GameObject:
   m_ObjectHideFlags: 0

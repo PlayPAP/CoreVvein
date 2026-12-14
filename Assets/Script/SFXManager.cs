@@ -24,6 +24,8 @@ public class SFXManager : MonoBehaviour
 
     private AudioSource sfxSource;
     private bool isMuted = false;
+    private float lastHitSfxTime;
+    private float lastBreakSfxTime;
 
     private void Awake()
     {
@@ -52,10 +54,10 @@ public class SFXManager : MonoBehaviour
         }
     }
 
-    public void PlayStoneHit() => PlayClip(stoneHitClip, 0.85f, 0.92f, 1.08f);
-    public void PlayStoneBreak() => PlayClip(stoneBreakClip, 1.0f, 0.90f, 1.05f);
-    public void PlayOreHit() => PlayClip(oreHitClip, 0.90f, 0.94f, 1.10f);
-    public void PlayOreBreak() => PlayClip(oreBreakClip, 1.0f, 0.94f, 1.08f);
+    public void PlayStoneHit() { if (Time.unscaledTime - lastHitSfxTime < 0.04f) return; lastHitSfxTime = Time.unscaledTime; PlayClip(stoneHitClip, 0.85f, 0.92f, 1.08f); }
+    public void PlayStoneBreak() { if (Time.unscaledTime - lastBreakSfxTime < 0.04f) return; lastBreakSfxTime = Time.unscaledTime; PlayClip(stoneBreakClip, 1.0f, 0.90f, 1.05f); }
+    public void PlayOreHit() { if (Time.unscaledTime - lastHitSfxTime < 0.04f) return; lastHitSfxTime = Time.unscaledTime; PlayClip(oreHitClip, 0.90f, 0.94f, 1.10f); }
+    public void PlayOreBreak() { if (Time.unscaledTime - lastBreakSfxTime < 0.04f) return; lastBreakSfxTime = Time.unscaledTime; PlayClip(oreBreakClip, 1.0f, 0.94f, 1.08f); }
 
     // 기존 호출 호환용
     public void PlayMineHit() => PlayStoneHit();

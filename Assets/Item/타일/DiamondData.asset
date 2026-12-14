@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb7437a2cae938c4e8e7640228b29f6d, type: 3}
+  m_Name: DiamondData
+  m_EditorClassIdentifier: Assembly-CSharp::TileData
+  tileAsset: {fileID: 11400000, guid: 73ce4b8405a32a24f97a44fa4900300d, type: 2}
+  maxHealth: 1407
+  requiredMiningPower: 201
+  dropItem: {fileID: 11400000, guid: 01449494feaf31345997d0f911549473, type: 2}
+  dropAmount: 1

@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eb7437a2cae938c4e8e7640228b29f6d, type: 3}
   m_Name: EmeraldData
   m_EditorClassIdentifier: Assembly-CSharp::TileData
-  tileAsset: {fileID: 11400000, guid: 37f76d62467226843afb582fd0b8c3ba, type: 2}
-  maxHealth: 413
+  tileAsset: {fileID: 11400000, guid: 7c0ed88d6f313b848a2a8972efeba56c, type: 2}
+  maxHealth: 177
   requiredMiningPower: 59
   dropItem: {fileID: 11400000, guid: ca3774021eb36ee419b12b62cc15f7f5, type: 2}
   dropAmount: 1

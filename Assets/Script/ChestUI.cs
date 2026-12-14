@@ -60,5 +60,6 @@ public class ChestUI : MonoBehaviour
         CurrentChest = null;
         if (chestPanel != null) chestPanel.SetActive(false);
         if (playerInventoryPanel != null) playerInventoryPanel.SetActive(false);
+        ItemTooltipUI.Instance?.Hide();
     }
 }

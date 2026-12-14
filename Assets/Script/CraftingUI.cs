@@ -37,6 +37,7 @@ public class CraftingUI : MonoBehaviour
     private bool isWorkbenchMode = false;
     private bool wasInventoryOpen = false;
     private bool isInventorySubscribed = false;
+    private int lastClosedFrame = -1;
 
     public Workbench CurrentWorkbench { get; private set; }
     public bool IsOpen => craftingPanel != null && craftingPanel.activeSelf;
@@ -85,6 +86,11 @@ public class CraftingUI : MonoBehaviour
 
     private void Update()
     {
+        if (IsOpen && isWorkbenchMode && (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Escape)))
+        {
+            Close();
+            return;
+        }
         if (playerInventoryPanel != null)
         {
             bool isInvOpen = playerInventoryPanel.activeInHierarchy;
@@ -134,7 +140,9 @@ public class CraftingUI : MonoBehaviour
 
     public void ToggleWorkbench(string title, List<CraftingRecipe> targetRecipes, Workbench source = null)
     {
-        if (IsOpen && isWorkbenchMode && CurrentWorkbench == source)
+        if (Time.frameCount == lastClosedFrame) return;
+
+        if (IsOpen && isWorkbenchMode)
         {
             Close();
         }
@@ -148,6 +156,8 @@ public class CraftingUI : MonoBehaviour
 
     public void OpenWorkbench(string title, List<CraftingRecipe> targetRecipes, Workbench source = null)
     {
+        if (Time.frameCount == lastClosedFrame) return;
+
         isWorkbenchMode = true;
         CurrentWorkbench = source;
 
@@ -160,7 +170,6 @@ public class CraftingUI : MonoBehaviour
             wasInventoryOpen = true;
         }
 
-        // 작업대에 별도 레시피가 지정되지 않았으면 기본 작업대 목록 사용
         List<CraftingRecipe> listToUse = (targetRecipes != null && targetRecipes.Count > 0)
             ? targetRecipes
             : workbenchRecipes;
@@ -201,6 +210,7 @@ public class CraftingUI : MonoBehaviour
 
     public void Close()
     {
+        lastClosedFrame = Time.frameCount;
         bool closedWorkbench = isWorkbenchMode;
         isWorkbenchMode = false;
         CurrentWorkbench = null;
