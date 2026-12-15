@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: IronData
   m_EditorClassIdentifier: Assembly-CSharp::TileData
   tileAsset: {fileID: 11400000, guid: 454135d0c531f354db1c75c6b7dec7f4, type: 2}
-  maxHealth: 49
+  maxHealth: 21
   requiredMiningPower: 7
   dropItem: {fileID: 11400000, guid: 0cde15cab3a01ab40bf7fe6fc8808ff4, type: 2}
   dropAmount: 1

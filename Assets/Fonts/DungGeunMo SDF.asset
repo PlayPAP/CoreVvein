@@ -6,7 +6,7 @@ Texture2D:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: DungGeunMo Atlas
+  m_Name: DungGeunMo SDF Atlas
   m_ImageContentsHash:
     serializedVersion: 2
     Hash: 00000000000000000000000000000000
@@ -63,39 +63,39 @@ MonoBehaviour:
     m_FaceIndex: 0
     m_FamilyName: DungGeunMo
     m_StyleName: ???
-    m_PointSize: 90
+    m_PointSize: 32
     m_Scale: 1
     m_UnitsPerEM: 160
-    m_LineHeight: 90
-    m_AscentLine: 73.125
-    m_CapLine: 51
-    m_MeanLine: 40
+    m_LineHeight: 32
+    m_AscentLine: 26
+    m_CapLine: 18
+    m_MeanLine: 14
     m_Baseline: 0
-    m_DescentLine: -16.875
-    m_SuperscriptOffset: 73.125
+    m_DescentLine: -6
+    m_SuperscriptOffset: 26
     m_SuperscriptSize: 0.5
-    m_SubscriptOffset: -16.875
+    m_SubscriptOffset: -6
     m_SubscriptSize: 0.5
-    m_UnderlineOffset: -11.25
-    m_UnderlineThickness: 5.625
-    m_StrikethroughOffset: 16
-    m_StrikethroughThickness: 5.625
-    m_TabWidth: 45
+    m_UnderlineOffset: -4
+    m_UnderlineThickness: 2
+    m_StrikethroughOffset: 5.6
+    m_StrikethroughThickness: 2
+    m_TabWidth: 16
   m_Material: {fileID: 2688139665247552211}
   m_SourceFontFileGUID: 6c59b06d2f7a6a74389c72bc77993fd5
   m_CreationSettings:
     sourceFontFileName: 
     sourceFontFileGUID: 6c59b06d2f7a6a74389c72bc77993fd5
     faceIndex: 0
-    pointSizeSamplingMode: 0
-    pointSize: 90
-    padding: 9
-    paddingMode: 2
+    pointSizeSamplingMode: 1
+    pointSize: 32
+    padding: 3
+    paddingMode: 1
     packingMode: 0
-    atlasWidth: 1024
-    atlasHeight: 1024
-    characterSetSelectionMode: 7
-    characterSequence: 
+    atlasWidth: 4096
+    atlasHeight: 4096
+    characterSetSelectionMode: 6
+    characterSequence: 0020-007E,3131-318E,AC00-D7A3
     referencedFontAssetGUID: 
     referencedTextAssetGUID: 
     fontStyle: 0
@@ -114,16 +114,16 @@ MonoBehaviour:
   m_IsMultiAtlasTexturesEnabled: 0
   m_GetFontFeatures: 1
   m_ClearDynamicDataOnBuild: 1
-  m_AtlasWidth: 1024
-  m_AtlasHeight: 1024
-  m_AtlasPadding: 9
+  m_AtlasWidth: 4096
+  m_AtlasHeight: 4096
+  m_AtlasPadding: 3
   m_AtlasRenderMode: 4165
   m_UsedGlyphRects: []
   m_FreeGlyphRects:
   - m_X: 0
     m_Y: 0
-    m_Width: 1023
-    m_Height: 1023
+    m_Width: 4095
+    m_Height: 4095
   m_FontFeatureTable:
     m_MultipleSubstitutionRecords: []
     m_LigatureSubstitutionRecords:
@@ -252,7 +252,7 @@ Material:
     - _GlowOffset: 0
     - _GlowOuter: 0.05
     - _GlowPower: 0.75
-    - _GradientScale: 10
+    - _GradientScale: 4
     - _LightAngle: 3.1416
     - _MaskSoftnessX: 0
     - _MaskSoftnessY: 0
@@ -262,9 +262,9 @@ Material:
     - _OutlineWidth: 0
     - _PerspectiveFilter: 0.875
     - _Reflectivity: 10
-    - _ScaleRatioA: 0.9
-    - _ScaleRatioB: 0.73125
-    - _ScaleRatioC: 0.73125
+    - _ScaleRatioA: 0.75
+    - _ScaleRatioB: 0.609375
+    - _ScaleRatioC: 0.609375
     - _ScaleX: 1
     - _ScaleY: 1
     - _ShaderFlags: 0
@@ -275,8 +275,8 @@ Material:
     - _StencilOp: 0
     - _StencilReadMask: 255
     - _StencilWriteMask: 255
-    - _TextureHeight: 1024
-    - _TextureWidth: 1024
+    - _TextureHeight: 4096
+    - _TextureWidth: 4096
     - _UnderlayDilate: 0
     - _UnderlayOffsetX: 0
     - _UnderlayOffsetY: 0

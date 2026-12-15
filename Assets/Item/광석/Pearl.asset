@@ -14,10 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: "\uC9C4\uC8FC \uAD11\uC11D"
   icon: {fileID: 749436299934154001, guid: 9f57b5b5085ea2b43991e08c6d7388cc, type: 3}
+  description: 
   itemType: 0
   isStackable: 1
   maxStack: 99
   miningPower: 1
   mineInterval: 0.3
   hammerAreaType: 0
+  isPrismaticCorePickaxe: 0
+  visionBonus: 0
+  miningSpeedBonus: 0
+  moveSpeedBonus: 0
   placeablePrefab: {fileID: 0}

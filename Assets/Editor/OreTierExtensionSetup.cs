@@ -8,12 +8,12 @@ using UnityEngine.Tilemaps;
 
 public static class OreTierExtensionSetup
 {
-    private const string ScenePath = "Assets/Scenes/SampleScene.unity";
-    private const string TileFolder = "Assets/Item/Tile/TileAsset";
+    private const string ScenePath = "Assets/Scenes/Game.unity";
+    private const string TileFolder = "Assets/Item/타일/TileAsset";
     private const string TileDataFolder = "Assets/Item/Tile";
     private const string OreItemFolder = "Assets/Item/광석";
     private const string PickaxeFolder = "Assets/Item/곡괭이";
-    private const string RecipeFolder = "Assets/Item/Recipe";
+    private const string RecipeFolder = "Assets/Item/레시피";
     private const string GoldPickaxePath = "Assets/Item/곡괭이/Gold_Pickaxe.asset";
 
     private struct TierSpec
@@ -235,7 +235,7 @@ public static class OreTierExtensionSetup
         AssetDatabase.Refresh();
 
         UpdateSampleScene(createdTiles, createdTileData, createdIngotRecipes, createdPickaxeRecipes);
-        Debug.Log("[OreTierExtensionSetup] 7종 신규 광물·주괴·곡괭이 티어(진주 ~ 다이아) 에셋 생성 및 SampleScene 등록 완료.");
+        Debug.Log("[OreTierExtensionSetup] 7종 신규 광물·주괴·곡괭이 티어(진주 ~ 다이아) 에셋 생성 및 Game 씬 등록 완료.");
     }
 
     private static void ConfigureBlockTextureImporter(string assetPath)

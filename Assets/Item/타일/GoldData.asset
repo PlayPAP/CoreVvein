@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: GoldData
   m_EditorClassIdentifier: Assembly-CSharp::TileData
   tileAsset: {fileID: 11400000, guid: 26946fff037968a49bdf3b9b34e85b73, type: 2}
-  maxHealth: 77
+  maxHealth: 33
   requiredMiningPower: 11
   dropItem: {fileID: 11400000, guid: 107b470b478b28e489ff1fd70104dd23, type: 2}
   dropAmount: 1

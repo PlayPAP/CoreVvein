@@ -9,10 +9,10 @@ using UnityEngine.UI;
 
 public static class RelicSystemSetup
 {
-    private const string ScenePath = "Assets/Scenes/SampleScene.unity";
+    private const string ScenePath = "Assets/Scenes/Game.unity";
     private const string RelicSpriteFolder = "Assets/Sprite/Relics";
-    private const string RelicItemFolder = "Assets/Data/Items";
-    private const string ChestPrefabPath = "Assets/Prefab/ChestPrefab.prefab";
+    private const string RelicItemFolder = "Assets/Item/장신구";
+    private const string ChestPrefabPath = "Assets/Prefabs/World/ChestPrefab.prefab";
     private const string TorchItemPath = "Assets/Item/기타/Item_Torch.asset";
 
     private struct RelicSpec

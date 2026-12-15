@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: CopperData
   m_EditorClassIdentifier: Assembly-CSharp::TileData
   tileAsset: {fileID: 11400000, guid: 08ac9175094ad4c4f8c46893cae60de6, type: 2}
-  maxHealth: 28
+  maxHealth: 12
   requiredMiningPower: 4
   dropItem: {fileID: 11400000, guid: b74316e8dd06cdf42836a0749a0f53fe, type: 2}
   dropAmount: 1

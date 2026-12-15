@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c4d64e5d196e64e44bb9419f1dbcaff9, type: 3}
   m_Name: Item_Pickaxe_PrismaticCore
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemName: "\uCC3D\uC138\uC758 \uD504\uB9AC\uC998 \uACE1\uAD2D\uC774"
-  icon: {fileID: 0}
+  itemName: "\uD504\uB9AC\uC998 \uACE1\uAD2D\uC774"
+  icon: {fileID: -6755742920407255126, guid: 719e315822fb66144a0f002d130f7d88, type: 3}
   description: "\uC5F4 \uAC00\uC9C0 \uAD11\uBB3C\uC758 \uACB0\uC815\uC774 \uC735\uD569\uB41C \uC2E0\uD654\uC758 \uACE1\uAD2D\uC774. \uC77C\uACA9\uC5D0 3\xD73 \uC601\uC5ED\uC744 \uBD84\uC1C4\uD558\uACE0 \uCC2C\uB780\uD55C \uC131\uAD11\uC73C\uB85C \uC5B4\uB460\uC744 \uBC1D\uD78C\uB2E4."
   itemType: 1
   isStackable: 0
